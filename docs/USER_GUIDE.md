@@ -182,15 +182,18 @@ waits for approval.
 
 | Tab | What it shows |
 |---|---|
-| **Overview** | Activity and cost at a glance |
+| **Cases** | The landing tab: the cases the assistant handled, the ones it closed for you, and the ones it sent to you |
+| **Usage** | Activity and cost at a glance |
 | **Sessions** | Every chat and unattended run; click one for the full timeline |
 | **Pending** | Actions waiting for approval, and escalations waiting for a reviewer |
 | **Users** | Who is using the assistant, and how much |
 | **Scheduled** | Scheduled tasks, their last run and next run |
+| **Scheduled hunts** | Recurring threat hunts, when each last ran and what it found |
+| **Shift summary** | A hand-over of what the assistant handled over a chosen window |
 | **Audit Trail** | Every model call and tool call, for review and compliance |
-| **Autonomy** | How the autonomy policy would have decided, next to what people decided (see 4.4) |
+| **Autonomy** | The autonomy policy, whether each rule is ready to act on its own, what the assistant did, and the actions approved in chat (see 4.4) |
 
-![The Monitor overview](images/monitor-overview.png)
+![The Monitor's Usage tab](images/monitor-overview.png)
 
 **Working the Pending tab:**
 
@@ -222,40 +225,57 @@ to be someone else. The name recorded against each decision is that verified
 person. If the assistant cannot confirm who you are or what roles you hold,
 the decision is refused and the item stays in the queue for a reviewer.
 
-### 4.4 The Autonomy tab (shadow mode)
+### 4.4 The Autonomy tab
 
 An admin can write an **autonomy policy**: narrow rules for actions that may
-one day run without a click, for example "block an external IP when the
-verdict is a true positive with confidence of at least 0.9, backed by a threat
-intel lookup, at most 10 per hour".
+run without a click, for example "block an external IP when the verdict is a
+true positive with confidence of at least 80%, backed by a threat intel lookup
+that rated the address malicious, at most 10 per hour". The Autonomy tab is
+where you watch that policy and check that it can be trusted.
 
-Today the policy runs in **shadow mode only**: it never acts. On every action
-card it records whether it *would* have run the action without asking, and
-why or why not. The Autonomy tab puts those decisions next to what people
-actually decided, per rule:
+![The Autonomy tab: the policy, rule readiness, actions approved in chat, and the policy's own decisions](images/monitor-autonomy.png)
 
-| Column | Meaning |
-|---|---|
-| Would run it, approved | The policy and the reviewer agreed it should run |
-| Would run it, rejected | The policy would have run something a reviewer refused. **This must stay at zero** before a rule is trusted to act on its own |
-| Would ask, approved / rejected | The policy held back (low confidence, internal target, rate limit, protected asset...) and left it to a person |
-| Not decided | Nobody has decided the card yet |
+From the top of the tab down:
 
-![The Autonomy tab: per-rule agreement, then each recent decision](images/monitor-autonomy.png)
+- **The policy.** The tab says whether the policy is switched on, shows the
+  **kill switch** (armed, or OFF so nothing acts) and the **mode**: in
+  **shadow** the policy only records what it *would* have done, in **enforce**
+  it acts on its own. Each rule is listed with its action, its conditions and
+  its limits. **Edit policy** opens the editor.
+- **Is each rule ready to act on its own?** One line per rule: ready to
+  enforce or not yet, how many decisions it has made, how far its decisions
+  agree with what people decided, and how often its work was reopened. A rule
+  that is not ready lists why (for example, "Needs 20 more reviewed
+  decisions"). **Show decisions** opens that rule's recent decisions with the
+  verdict, what it checked and why it did or did not act.
+- **Alerts closed as false positives.** The detection rules behind the alerts
+  the assistant closed, how many it closed, how many were reopened, and whether
+  the rule looks safe to tune at its source.
+- **Approved in chat.** Actions an analyst approved in chat are listed under
+  **Approved in chat** with who approved them. **Undo** appears when the action
+  has a defined reverse, such as unblocking a blocked address. Actions with no
+  reverse say **Cannot be undone**. An undo happens once and records who did
+  it.
+- **The policy's decisions.** Each action the policy decided on: what it would
+  do (or did), why, what the reviewer decided, and when. An action the policy
+  carried out on its own has an **Undo** here too.
 
-Below the rules, a list shows each recent action: what the policy would have
-done and why, what the reviewer decided, and when.
+![Approved in chat: an undoable block, an action with no reverse, and a block that was undone](images/monitor-approved-in-chat.png)
 
-The policy has a kill switch (`enabled: false`), and an admin edits it in one
-place (the `fsr_autonomy_policy` Key Store record). See the [Setup &
+Undo is a one-click reverse, for the person who started the chat or a
+reviewer. After it, the row reads "Undone by" and the name of who did it, and
+the Undo button is gone.
+
+The policy has a kill switch, and an admin can also edit it in one place (the
+`fsr_autonomy_policy` Key Store record). See the [Setup &
 Operation Guide](AGENTIC_ASSISTANT_GUIDE.md#6a-autonomy-policy-shadow-mode).
 
 ---
 
 ## 5. What it will not do
 
-- **Act without approval.** Every state change waits for a person (or, in the
-  future, an admin-written policy rule that has passed its shadow period).
+- **Act without approval.** Every state change waits for a person, unless an
+  admin-written policy rule covers it and has passed its shadow period.
 - **Invent results.** Findings cite the lookup they came from. If a source is
   not configured, it tells you instead of guessing.
 - **Use tools your admin has not configured.** It discovers the connectors on
@@ -278,8 +298,11 @@ Guide](AGENTIC_ASSISTANT_GUIDE.md#9-troubleshooting).
 
 ---
 
-*Screenshots are generated from the widgets' mock fixtures, so they never show
-a real appliance. To refresh them after a UI change (from the dev kit root):*
+*Most screenshots are generated from the widgets' mock fixtures, so they never
+show a real appliance. The two Autonomy pictures (`monitor-autonomy.png` and
+`monitor-approved-in-chat.png`) were captured from a lab appliance, with every
+address shown in a documentation range. To refresh the generated ones after a UI
+change (from the dev kit root):*
 
 ```
 DOCS_SHOTS=1 make test-e2e-spec SPEC="widgets-src/agenticAssistant/tests/e2e/agenticAssistant.docsScreenshots.spec.js widgets-src/agenticAssistantMonitor/tests/e2e/agenticAssistantMonitor.docsScreenshots.spec.js"
