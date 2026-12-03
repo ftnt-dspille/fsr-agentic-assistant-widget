@@ -261,7 +261,7 @@ declare namespace FsrPbChat {
     severity?: 'critical' | 'high' | 'medium' | 'low' | 'info';
     confidence?: number;
     summary?: string;
-    findings?: Array<{ claim: string; evidence: string[] }>;
+    findings?: Array<{ claim: string; evidence: string[]; alert_record_only?: boolean }>;
     unknowns?: string[];
     /* Source labels the investigation actually queried (e.g. "FortiSIEM").
        Rendered as one plain "Checked: ..." line; the framework sends it on

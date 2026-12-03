@@ -1562,6 +1562,13 @@
 .fsr-pb-widget .pb-card.verdict-card .finding-claim {
   font-size: 12px; color: var(--text); font-weight: 500; margin-bottom: 6px;
 }
+.fsr-pb-widget .pb-card.verdict-card .finding-alert-record {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11px; color: var(--text-dim); margin-bottom: 6px;
+}
+.fsr-pb-widget .pb-card.verdict-card .finding-alert-record .ic { width: 12px; height: 12px; }
+.fsr-pb-widget .pb-card.verdict-card .finding-alert-record-label { font-weight: 600; color: var(--text); }
+.fsr-pb-widget .pb-card.verdict-card .finding-alert-record-note::before { content: "\00b7\00a0"; }
 .fsr-pb-widget .pb-card.verdict-card .finding-evidence {
   display: flex; flex-wrap: wrap; gap: 6px;
 }
@@ -3962,6 +3969,9 @@
                                 <div ng-repeat="f in ev.findings" class="verdict-finding"
                                      ng-attr-data-testid="verdict-finding-{{ev.cardId}}-{{$index}}">
                                     <div class="finding-claim">{{f.claim}}</div>
+                                    <div ng-if="f.fromAlertRecord" class="finding-alert-record"
+                                         ng-attr-data-testid="verdict-finding-alert-record-{{ev.cardId}}-{{$index}}"
+                                         title="This finding rests on the alert's own text. No lookup backs it."><i class="ic ic-book" aria-hidden="true"></i><span class="finding-alert-record-label">From the alert record</span><span class="finding-alert-record-note">no lookup backs this</span></div>
                                     <div ng-if="f.evidence.length" class="finding-evidence">
                                         <span ng-repeat="e in f.evidence" class="evidence-chip"
                                               ng-class="{missing: e.missing}"

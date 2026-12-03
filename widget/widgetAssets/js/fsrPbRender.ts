@@ -318,6 +318,10 @@ interface ErrorEvent {
 interface VerdictFinding {
   claim: string;
   evidence: Array<{ id: string; missing: boolean; label?: string }>;
+  // True when every call the finding cites is a plain read of the alert record
+  // the analyst has open: nothing was looked up, so the card says so. Set only
+  // from the framework's per-finding flag, never inferred from the claim text.
+  fromAlertRecord: boolean;
 }
 
 interface VerdictCard {
@@ -2377,7 +2381,8 @@ function normalizeVerdictCard(ev: unknown, opts?: RenderOptions): VerdictCard {
       claim: typeof f.claim === 'string' ? f.claim : '',
       evidence: (Array.isArray(f.evidence) ? f.evidence : []).map(function (eid: unknown) {
         return { id: String(eid), missing: false };
-      })
+      }),
+      fromAlertRecord: f.alert_record_only === true
     };
   });
   const disposition = (event.disposition && /^(true_positive|false_positive|benign|suspicious|needs_more_info)$/.test(String(event.disposition)))

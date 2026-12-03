@@ -231,3 +231,52 @@ test.describe('verdict_card records advisory', () => {
     await expect(card.locator('.verdict-advisory')).toHaveCount(0);
   });
 });
+
+// A finding that rests only on a read of the alert record carries a marker
+// saying so; findings backed by a lookup do not.
+test.describe('verdict_card alert-record marker', () => {
+  async function bootMock(page, mock, cardId) {
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.addInitScript((id) => {
+      localStorage.setItem('harness:config:' + id, JSON.stringify({
+        connectorName: 'fortinet-fsr-playbook-builder', defaultIntent: 'triage',
+        maxTurns: 10, showUsage: true, seedFromEntity: false
+      }));
+      localStorage.setItem('harness.widget', id);
+      localStorage.setItem('harness.ctx', 'dashboard');
+      localStorage.removeItem('fsrPbSession');
+    }, WIDGET_ID);
+    await page.goto(`/?widget=${WIDGET_ID}&context=Dashboard&mock=${mock}&fastmock=1&opener=1`,
+      { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(
+      () => window.__agenticAssistant__ && typeof window.__agenticAssistant__.state === 'string',
+      null, { timeout: 25000 });
+    const card = page.locator(`[data-testid="verdict-card-${cardId}"]`);
+    await card.waitFor({ state: 'visible', timeout: 8000 });
+    return { card, errors };
+  }
+
+  test('the flagged finding says it rests on the alert record; the others do not', async ({ page }) => {
+    const { card, errors } = await bootMock(page, 'verdict_alert_record', 'vc-rec');
+    const mark = card.locator('[data-testid="verdict-finding-alert-record-vc-rec-2"]');
+    await expect(mark).toBeVisible();
+    await expect(mark).toContainText('From the alert record');
+    await expect(mark).toContainText('no lookup backs this');
+    await expect(mark.locator('i.ic.ic-book')).toHaveCount(1);
+    await expect(card.locator('.finding-alert-record')).toHaveCount(1);
+    // the marker sits with its own finding, and that finding keeps its claim
+    await expect(card.locator('[data-testid="verdict-finding-vc-rec-2"] .finding-claim'))
+      .toHaveText('The peer address is the expected VPN peer');
+    // no tool names, ids or em dashes in the marker
+    const text = (await mark.innerText());
+    expect(text).not.toMatch(/get_record|alert_record_only|\u2014/);
+    await page.screenshot({ path: '/tmp/verdict_alert_record.png', fullPage: true });
+    expect(errors).toEqual([]);
+  });
+
+  test('a card whose findings all cite lookups shows no marker', async ({ page }) => {
+    const { card } = await bootMock(page, 'verdict_triage', 'vc-001');
+    await expect(card.locator('.finding-alert-record')).toHaveCount(0);
+  });
+});
