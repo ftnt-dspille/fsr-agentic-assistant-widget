@@ -90,9 +90,9 @@ turn, so the agent starts already grounded on the alert/incident in view.
 
 ### 3.1 Install the connector
 
-Ship/deploy `connector-fsr-agentic-assistant` to the appliance (the connector repo's
-`make ship` handles bump → build → install → worker-recycle). Confirm all
-workers report the new version.
+Deploy `connector-fsr-agentic-assistant` to the appliance with `make integrate` then
+`make dev-ship BOX=<alias>` (installs when needed, recycles the workers, runs the live
+sanity once). Confirm all workers report the new version.
 
 ### 3.2 Install the widget
 
