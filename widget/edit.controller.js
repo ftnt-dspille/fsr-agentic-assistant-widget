@@ -2,7 +2,7 @@
 (function () {
     angular
         .module('cybersponse')
-        .controller('editAgenticAssistant1410DevCtrl', editAgenticAssistant1410DevCtrl);
+        .controller('editAgenticAssistant1411DevCtrl', editAgenticAssistant1411DevCtrl);
 
     // Only the dashboard's $uibModal instantiates this controller (the inline
     // settings overlay ng-includes edit.html under the VIEW scope, whose own
@@ -10,9 +10,9 @@
     // `$uibModalInstance` as controller LOCALS, not injector services, so they
     // must be listed in $inject: $injector.get() throws for both and Save
     // silently does nothing. (KNOWLEDGEBASE.md 5.2)
-    editAgenticAssistant1410DevCtrl.$inject = ['$scope', '$uibModalInstance', 'config'];
+    editAgenticAssistant1411DevCtrl.$inject = ['$scope', '$uibModalInstance', 'config'];
 
-    function editAgenticAssistant1410DevCtrl($scope, $uibModalInstance, config) {
+    function editAgenticAssistant1411DevCtrl($scope, $uibModalInstance, config) {
 
         $scope.config = config || {};
         $scope.save = function () { $uibModalInstance.close($scope.config); };
