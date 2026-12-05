@@ -666,6 +666,12 @@ function _cleanParamHelp(text: unknown): string {
   let s = _derecord(text);
   s = s.replace(/\{\{[^}]*\}\}/g, '');                 // {{ vars.input.records }}
   s = s.replace(/\/?api\/3\/[A-Za-z0-9_\/-]+/g, '');   // /api/3/alerts, bare paths
+  // Designer-facing sentences that spell out other parameters and their enum
+  // values ("If you choose 'ID', then you must specify the following
+  // parameter: Device IDs: ..."). The form already shows those fields.
+  s = s.split(/(?<=[.!?])\s+/).filter(function (sent: string) {
+    return !/\b(?:you can choose between|if you (?:choose|select)\b|you must specify the following)/i.test(sent);
+  }).join(' ');
   return s.replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
 }
 
@@ -2252,6 +2258,24 @@ function mcpToolLabel(name: unknown): string {
   const words = _humanizeArgKey(m[2]);
   return label + ': ' + words.charAt(0).toLowerCase() + words.slice(1);
 }
+// `fortinet-fortiedr` / `jirav2` are connector slugs; the analyst reads the
+// product name. Known products get their own casing, the rest are title-cased.
+const _PRODUCT_NAMES: Record<string, string> = {
+  jira: 'Jira', jirav2: 'Jira', servicenow: 'ServiceNow', virustotal: 'VirusTotal',
+  fortiedr: 'FortiEDR', fortisiem: 'FortiSIEM', fortianalyzer: 'FortiAnalyzer',
+  fortigate: 'FortiGate', fortimanager: 'FortiManager', fortisandbox: 'FortiSandbox',
+  fortimail: 'FortiMail', fortiweb: 'FortiWeb', fortinac: 'FortiNAC',
+  fortiguard: 'FortiGuard', abuseipdb: 'AbuseIPDB', alienvault: 'AlienVault',
+  crowdstrike: 'CrowdStrike', splunk: 'Splunk', shodan: 'Shodan'
+};
+function _connectorDisplay(slug: string): string {
+  const words = String(slug).replace(/^fortinet-/i, '').replace(/-(firewall|api|connector)$/i, '')
+    .split(/[-_\s]+/).filter(function (w) { return w.length > 0; });
+  return words.map(function (w) {
+    const k = w.toLowerCase();
+    return _PRODUCT_NAMES[k] || (w.charAt(0).toUpperCase() + w.slice(1));
+  }).join(' ') || slug;
+}
 // `wireLabel` is the connector's name for the call (every tool it registers has
 // one). It wins over the local phrase table, which is a hand copy that drifted:
 // a new tool showed as its raw name. The argument-aware labels above it stay,
@@ -2267,7 +2291,8 @@ function toolCallLabel(name: unknown, input?: unknown, wireLabel?: unknown): str
     // run_op's argument is `op`; reading only `operation` made every
     // connector call render as "Run op".
     const op = _sentence(_str(a.op) || _str(a.operation)).toLowerCase();
-    if (conn && op) return _clip('Ran ' + conn + ': ' + op);
+    // The analyst reads the product, never the operation id: "Queried Jira".
+    if (conn) return _clip('Queried ' + _connectorDisplay(conn));
   }
   if (n === 'search_module_records') {
     const mod = _str(a.module) || 'records';

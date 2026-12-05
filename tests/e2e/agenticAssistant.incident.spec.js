@@ -256,7 +256,7 @@ test.describe('c2_hunt -- multi-pivot enrichment triage', () => {
     // Multi-pivot tool calls rendered.
     await expect(messages).toContainText('Read a record from alerts');
     await expect(messages).toContainText('Searched assets for smithDesktop');
-    await expect(messages).toContainText('Ran virustotal: ip reputation');
+    await expect(messages).toContainText('Queried VirusTotal');
 
     // Consolidated IOC enrichment card with score, tags, and per-source table.
     const iocCard = page.locator('[data-testid="info-card-ioc-102-220-160-21"]');

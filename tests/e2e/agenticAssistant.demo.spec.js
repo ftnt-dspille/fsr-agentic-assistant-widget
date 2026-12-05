@@ -326,9 +326,9 @@ test.describe('immediate_quarantine - FortiEDR path', () => {
     await pickChoice(page, 'connector_pick', 'fortiedr');
 
     await waitForActionCard(page, 'card-quarantine-1');
-    const op = page.locator('[data-testid="action-card-card-quarantine-1"] .op-label');
-    await expect(op).toContainText('fortinet-fortiedr');
-    await expect(op).toContainText('isolate_host');
+    // The raw connector.operation id never reaches the analyst.
+    await expect(page.locator('[data-testid="action-card-card-quarantine-1"] .op-label')).toHaveCount(0);
+    await expect(page.locator('[data-testid="action-card-card-quarantine-1"]')).not.toContainText('isolate_host');
 
     await page.locator('[data-testid="action-confirm-card-quarantine-1"]').click();
     await waitForState(page, 'idle');

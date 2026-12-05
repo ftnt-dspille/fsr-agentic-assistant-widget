@@ -3200,9 +3200,6 @@
                             <div class="card-head">
                                 <span class="ac-title" ng-if="ev.summary"
                                       ng-attr-data-testid="action-title-{{ev.cardId}}">{{ev.summary}}</span>
-                                <span ng-if="ev.connector && ev.operation" class="op-label" title="Connector operation">{{ev.connector}}.{{ev.operation}}</span>
-                                <span ng-if="actionCardBranchLabel(ev)" class="branch-label"
-                                      ng-attr-data-testid="action-branch-{{ev.cardId}}">{{actionCardBranchLabel(ev)}}</span>
                                 <span ng-if="ev._resolved" class="pb-outcome {{ev._outcome}}">{{ev._outcome}}</span>
                             </div>
                             <div class="card-body">
