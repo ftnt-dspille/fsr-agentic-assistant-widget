@@ -62,6 +62,9 @@ for (const theme of ['dark', 'light']) {
     expect(shown).not.toMatch(/uuid|trigger_step_id|pickFromTenant|\btop:|\bleft:/);
     expect(shown).toContain('Check Collector For Destination Host');
 
+    // The shortened heading still reads PLAYBOOK YAML to tools that find the pane by it.
+    expect(await page.locator('.yaml-pane .yaml-head').innerText()).toMatch(/PLAYBOOK\s*YAML/);
+
     // A narrow pane shows the short label, but the full text stays in the DOM for tools that read it.
     await expect(page.locator('[data-testid="yaml-push"]')).toHaveText(/Create Playbook/);
     await expect(page.locator('[data-testid="yaml-push"] .yb-short')).toBeVisible();
