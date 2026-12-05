@@ -128,7 +128,7 @@ test.describe('FSR Agentic Assistant — diagnose & fix (C3)', () => {
   test('no diagnostics flips the button to a clean acknowledgement', async ({ page }) => {
     await gotoWithYaml(page, [], {});
     await page.locator('[data-testid="yaml-diagnose-fix"]').click();
-    await expect(page.locator('[data-testid="yaml-diagnose-fix"]')).toContainText('No issues found');
+    await expect(page.locator('[data-testid="yaml-diagnose-fix"]')).toContainText('Clean');
     await expect(page.locator('[data-testid="value-patch"]')).toHaveCount(0);
   });
 });

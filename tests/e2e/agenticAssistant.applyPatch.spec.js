@@ -101,7 +101,7 @@ test.describe('FSR Agentic Assistant — apply-patch (C3)', () => {
   test('Check & fix on clean YAML shows the no-fixes acknowledgement, no panel', async ({ page }) => {
     await gotoWithYaml(page, { clean: true });
     await page.locator('[data-testid="yaml-check-fix"]').click();
-    await expect(page.locator('[data-testid="yaml-check-fix"]')).toContainText('No fixes needed');
+    await expect(page.locator('[data-testid="yaml-check-fix"]')).toContainText('Clean');
     await expect(page.locator('[data-testid="yaml-patch"]')).toHaveCount(0);
   });
 });

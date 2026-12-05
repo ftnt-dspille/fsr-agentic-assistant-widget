@@ -110,6 +110,7 @@
 .fsr-pb-widget .ic-apply { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 17V3M6 11l6 6 6-6M19 21H5%22/%3E%3C/svg%3E"); }
 .fsr-pb-widget .ic-bug { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.5%22/%3E%3C/svg%3E"); }
 .fsr-pb-widget .ic-x { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M18 6 6 18M6 6l12 12%22/%3E%3C/svg%3E"); }
+.fsr-pb-widget .ic-copy { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%229%22 y=%229%22 width=%2213%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1%22/%3E%3C/svg%3E"); }
 .fsr-pb-widget .ic-check { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 6 9 17l-5-5%22/%3E%3C/svg%3E"); }
 .fsr-pb-widget .ic-expand { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7%22/%3E%3C/svg%3E"); }
 .fsr-pb-widget .ic-collapse { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7%22/%3E%3C/svg%3E"); }
@@ -1062,34 +1063,55 @@
 .fsr-pb-widget .build-hint .th-title { font-size: 12px; font-weight: 600; color: var(--text); }
 .fsr-pb-widget .build-hint .th-sub { font-size: 11px; color: var(--text-dim); line-height: 1.45; }
 
+.fsr-pb-widget .yaml-pane { container-type: inline-size; container-name: yamlpane; }
 .fsr-pb-widget .yaml-pane .yaml-head {
-  padding: 12px 16px; border-bottom: 1px solid var(--line);
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+  padding: 10px 10px; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  flex-shrink: 0; white-space: nowrap;
 }
-.fsr-pb-widget .yaml-pane .yaml-head-actions { display: flex; gap: 6px; }
+.fsr-pb-widget .yaml-pane .yaml-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fsr-pb-widget .yaml-pane .yh-opt { display: none; }
+.fsr-pb-widget .yaml-pane .yh-lbl { display: none; }
+.fsr-pb-widget .yaml-pane .yaml-head-actions { display: flex; gap: 3px; flex: none; }
 .fsr-pb-widget .yaml-pane .yaml-head-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 26px; height: 26px; white-space: nowrap;
   background: var(--bg-3); color: var(--text); border: 1px solid var(--line-2);
-  border-radius: 6px; padding: 4px 9px; cursor: pointer;
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: none;
+  border-radius: 6px; padding: 0 6px; cursor: pointer;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: none;
   transition: all 0.15s ease;
 }
+@container yamlpane (min-width: 340px) { .fsr-pb-widget .yaml-pane .yh-opt { display: inline; } }
+@container yamlpane (min-width: 470px) { .fsr-pb-widget .yaml-pane .yh-lbl { display: inline; } }
 .fsr-pb-widget .yaml-pane .yaml-head-btn:hover { background: #1d2232; border-color: #2d3346; color: #fff; }
 .fsr-pb-widget .yaml-pane .yaml-head-btn.copied {
   background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: var(--accent); color: var(--accent);
 }
 .fsr-pb-widget .yaml-pane .yaml-body {
-  flex: 1; overflow: auto; padding: 14px 16px;
-  font-family: "JetBrains Mono", "SF Mono", Monaco, monospace;
-  font-size: 11.5px; white-space: pre; color: #cdd2e0; line-height: 1.6;
+  flex: 1; overflow: auto; padding: 12px 12px 16px 14px;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, monospace;
+  font-size: 11px; color: #cdd2e0; line-height: 1.55; letter-spacing: 0;
+  --y-key: #8fb4ff; --y-str: #a5d6a7; --y-num: #f2b66d; --y-lit: #d4a3f0; --y-tpl: #7fd6d1; --y-dim: #6b7390;
 }
+.fsr-pb-widget .yaml-pane .yaml-body .yl { min-height: 1.55em; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-blank { min-height: 0.8em; }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-key { color: var(--y-key); }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-colon,
+.fsr-pb-widget .yaml-pane .yaml-body .yl-dash,
+.fsr-pb-widget .yaml-pane .yaml-body .yl-comment { color: var(--y-dim); }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-str { color: var(--y-str); }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-num { color: var(--y-num); }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-lit { color: var(--y-lit); }
+.fsr-pb-widget .yaml-pane .yaml-body .yl-tpl { color: var(--y-tpl); }
 .fsr-pb-widget .yaml-pane .yaml-actions {
-  display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); flex-shrink: 0;
+  display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); flex-shrink: 0;
 }
 .fsr-pb-widget .yaml-pane .yaml-actions button {
-  flex: 1; padding: 9px; background: var(--bg-3); color: var(--text);
+  flex: 1 1 auto; min-width: 0; padding: 8px 4px; background: var(--bg-3); color: var(--text);
   border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer;
-  font-size: 12px; font-weight: 500; transition: all 0.15s ease;
+  font-size: 11.5px; font-weight: 500; transition: all 0.15s ease;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fsr-pb-widget .yaml-pane .yaml-actions button:hover:not(:disabled) {
   background: #1d2232; border-color: #2d3346;
@@ -2533,7 +2555,10 @@
 .fsr-pb-widget.theme-light .pb-card.playbook-offer-card .po-gap-icon { color: #b45309; }
 .fsr-pb-widget.theme-light .pb-message .content strong { color: #0f1117; }
 .fsr-pb-widget.theme-light .pb-step pre,
-.fsr-pb-widget.theme-light .yaml-pane .yaml-body { color: var(--text); }
+.fsr-pb-widget.theme-light .yaml-pane .yaml-body {
+  color: var(--text);
+  --y-key: #1d4ed8; --y-str: #166534; --y-num: #b45309; --y-lit: #7e22ce; --y-tpl: #0f766e; --y-dim: #6b7280;
+}
 
 /* ── Hard-coded dark surfaces → light equivalents ──────────────────────── */
 .fsr-pb-widget.theme-light .approval-modal { background: rgba(0,0,0,0.35); }
@@ -4522,28 +4547,39 @@
         <div class="yaml-pane" ng-if="hasYamlPane() && !yamlHidden"
              ng-class="{'yaml-wide': yamlWide}" data-testid="yaml-pane">
             <div class="yaml-head">
-                <span>Playbook YAML</span>
+                <span class="yaml-title"><span class="yh-opt">Playbook </span>YAML</span>
                 <div class="yaml-head-actions">
                     <button class="yaml-head-btn"
                             data-testid="yaml-width-toggle"
                             ng-click="toggleYamlWidth()"
-                            title="{{ yamlWide ? 'Collapse the YAML pane' : 'Widen the YAML pane' }}"><i class="ic" ng-class="yamlWide ? 'ic-collapse' : 'ic-expand'" aria-hidden="true"></i>{{ yamlWide ? 'Collapse' : 'Widen' }}</button>
+                            title="{{ yamlWide ? 'Collapse the YAML pane' : 'Widen the YAML pane' }}"
+                            aria-label="{{ yamlWide ? 'Collapse the YAML pane' : 'Widen the YAML pane' }}"><i class="ic" ng-class="yamlWide ? 'ic-collapse' : 'ic-expand'" aria-hidden="true"></i><span class="yh-lbl">{{ yamlWide ? 'Collapse' : 'Widen' }}</span></button>
                     <button class="yaml-head-btn"
                             data-testid="yaml-copy"
                             ng-class="{'copied': yamlCopied}"
-                            ng-click="copyYaml()">{{ yamlCopied ? '✓ Copied' : 'Copy' }}</button>
+                            title="Copy the full playbook YAML"
+                            aria-label="Copy the full playbook YAML"
+                            ng-click="copyYaml()"><i class="ic" ng-class="yamlCopied ? 'ic-check' : 'ic-copy'" aria-hidden="true"></i><span class="yh-lbl">{{ yamlCopied ? '✓ Copied' : 'Copy' }}</span></button>
                     <button class="yaml-head-btn"
                             data-testid="yaml-debug-toggle"
                             ng-class="{'copied': debug.active}"
-                            title="Step through the playbook with an interactive debug session"
-                            ng-click="debug.active ? closeDebug() : openDebug()"><i class="ic" ng-class="debug.active ? 'ic-x' : 'ic-bug'" aria-hidden="true"></i>{{ debug.active ? 'Stop debug' : 'Debug' }}</button>
+                            title="{{ debug.active ? 'Stop the debug session' : 'Step through the playbook with an interactive debug session' }}"
+                            aria-label="{{ debug.active ? 'Stop debug' : 'Debug' }}"
+                            ng-click="debug.active ? closeDebug() : openDebug()"><i class="ic" ng-class="debug.active ? 'ic-x' : 'ic-bug'" aria-hidden="true"></i><span class="yh-lbl">{{ debug.active ? 'Stop debug' : 'Debug' }}</span></button>
                     <button class="yaml-head-btn"
                             data-testid="yaml-hide"
                             title="Hide the YAML pane (toggle it back from the topbar)"
-                            ng-click="toggleYamlHidden()"><i class="ic ic-x" aria-hidden="true"></i>Hide</button>
+                            aria-label="Hide the YAML pane"
+                            ng-click="toggleYamlHidden()"><i class="ic ic-x" aria-hidden="true"></i><span class="yh-lbl">Hide</span></button>
                 </div>
             </div>
-            <div class="yaml-body" data-testid="yaml-panel">{{currentYaml}}</div>
+            <!-- Display-only view: layout/identity noise hidden, hanging indent,
+                 light colouring. Copy/Check/Apply/Create use the full currentYaml. -->
+            <div class="yaml-body" data-testid="yaml-panel">
+                <div class="yl" ng-repeat="l in yamlDisplayLines() track by $index"
+                     ng-class="{'yl-blank': l.blank}"
+                     ng-style="{'padding-left': (l.pad + l.hang) + 'ch', 'text-indent': (-l.hang) + 'ch'}"><span class="yl-dash" ng-if="l.dashes">{{l.dashStr}}</span><span class="yl-key" ng-if="l.key !== null">{{l.key}}</span><span class="yl-colon" ng-if="l.key !== null">:</span><span ng-if="l.val" class="yl-val yl-{{l.kind}}"><span ng-if="l.key !== null"> </span>{{l.val}}</span></div>
+            </div>
 
             <!-- Per-step Verify (Track C3 debug UI): probe one step via the
                  connector's step_test tool -- render its args + (safe-op) output.
@@ -4737,17 +4773,20 @@
                 <button data-testid="yaml-check-fix"
                         ng-disabled="viewState !== 'idle'"
                         ng-class="{'copied': patchClean}"
-                        ng-click="checkAndFix()">{{ patchClean ? '✓ No fixes needed' : 'Check &amp; fix' }}</button>
+                        title="Check the playbook and offer the compiler's automatic fixes"
+                        ng-click="checkAndFix()">{{ patchClean ? '✓ Clean' : 'Check' }}</button>
                 <!-- Render-path diagnostics + value-level fixes (sibling of Check & fix). -->
                 <button data-testid="yaml-diagnose-fix"
                         ng-disabled="viewState !== 'idle'"
                         ng-class="{'copied': valuePatchClean}"
-                        ng-click="diagnoseAndFix()">{{ valuePatchClean ? '✓ No issues found' : 'Diagnose &amp; fix' }}</button>
+                        title="Diagnose how values render at run time and suggest fixes"
+                        ng-click="diagnoseAndFix()">{{ valuePatchClean ? '✓ Clean' : 'Diagnose' }}</button>
                 <button data-testid="yaml-push"
                         class="primary"
                         ng-if="yamlHasChanges()"
                         ng-disabled="viewState !== 'idle'"
-                        ng-click="pushPlaybook()">{{ hasOpenPlaybook() ? 'Apply to designer' : 'Create Playbook' }}</button>
+                        title="{{ hasOpenPlaybook() ? 'Apply to designer' : 'Create Playbook' }}"
+                        ng-click="pushPlaybook()">{{ hasOpenPlaybook() ? 'Apply' : 'Create' }}</button>
             </div>
         </div>
     </div>
