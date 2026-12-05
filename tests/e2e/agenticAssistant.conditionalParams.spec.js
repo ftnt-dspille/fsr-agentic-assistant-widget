@@ -66,9 +66,8 @@ test.describe('action_card 2.4.0 — conditional parameters', () => {
     // duration only shows for time_to_live=Custom Time.
     await expect(page.locator(arg('duration'))).toHaveCount(0);
 
-    // Branch label in the head.
-    await expect(page.locator(`[data-testid="action-branch-${CARD}"]`))
-      .toContainText('Block Method: Quarantine Based');
+    // The branch select's value is not echoed in the head (the form shows it).
+    await expect(page.locator(`[data-testid="action-branch-${CARD}"]`)).toHaveCount(0);
 
     // Required fields satisfied → Confirm enabled.
     await expect(page.locator(`[data-testid="action-confirm-${CARD}"]`)).toBeEnabled();

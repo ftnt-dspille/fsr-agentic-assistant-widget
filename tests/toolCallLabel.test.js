@@ -6,8 +6,8 @@ const R = require("../widget/widgetAssets/js/fsrPbRender");
 
 describe("toolCallLabel", () => {
   test.each([
-    ["run_op", { connector: "fortisiem", operation: "query_events" }, "Ran fortisiem: query events"],
-    ["execute_action", { connector: "fortigate-firewall", operation: "block_ip_new" }, "Ran fortigate-firewall: block ip new"],
+    ["run_op", { connector: "fortisiem", operation: "query_events" }, "Queried FortiSIEM"],
+    ["execute_action", { connector: "fortigate-firewall", operation: "block_ip_new" }, "Queried FortiGate"],
     ["search_module_records", { module: "indicators", search: "198.51.100.9" }, "Searched indicators for 198.51.100.9"],
     ["search_module_records", {}, "Searched records"],
     ["search_module_records", { module: "alerts", q: "198.51.100.11" }, "Searched alerts for 198.51.100.11"],
@@ -30,9 +30,18 @@ describe("toolCallLabel", () => {
 
   // Live shapes. run_op's argument is `op`; the cases above use `operation`,
   // which only execute_action sends, so every live connector call read "Run op".
-  test("a live run_op names the connector and the operation", () => {
+  test("a live run_op names the product, never the operation", () => {
     const live = { connector: "fortinet-fortiedr", op: "get_collector_list", params: { ips: "192.0.2.39" } };
-    expect(R.toolCallLabel("run_op", live)).toBe("Ran fortinet-fortiedr: get collector list");
+    expect(R.toolCallLabel("run_op", live)).toBe("Queried FortiEDR");
+  });
+
+  test("a run_op chip never shows the operation id or a connector slug", () => {
+    for (const [conn, op] of [["jira", "list_tickets"], ["servicenow", "advance_search"], ["jirav2", "list_tickets"]]) {
+      const label = R.toolCallLabel("run_op", { connector: conn, op });
+      expect(label).not.toMatch(/ran |list|search|_/i);
+      expect(label).toMatch(/^Queried /);
+    }
+    expect(R.toolCallLabel("run_op", { connector: "servicenow", op: "advance_search" })).toBe("Queried ServiceNow");
   });
 
   test("the connector's label names a tool the local table never heard of", () => {
