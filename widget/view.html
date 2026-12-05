@@ -1070,20 +1070,24 @@
   font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
   flex-shrink: 0; white-space: nowrap;
 }
-.fsr-pb-widget .yaml-pane .yaml-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.fsr-pb-widget .yaml-pane .yh-opt { display: none; }
-.fsr-pb-widget .yaml-pane .yh-lbl { display: none; }
+.fsr-pb-widget .yaml-pane .yaml-title { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Narrow-pane shortening is visual only: the words stay in the text flow (clipped, not display:none)
+   so innerText still reads "PLAYBOOK YAML" -- the docubot kit finds the pane by that heading. */
+.fsr-pb-widget .yaml-pane .yh-opt,
+.fsr-pb-widget .yaml-pane .yh-lbl {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
 .fsr-pb-widget .yaml-pane .yaml-head-actions { display: flex; gap: 3px; flex: none; }
 .fsr-pb-widget .yaml-pane .yaml-head-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  min-width: 26px; height: 26px; white-space: nowrap;
+  position: relative; min-width: 26px; height: 26px; white-space: nowrap;
   background: var(--bg-3); color: var(--text); border: 1px solid var(--line-2);
   border-radius: 6px; padding: 0 6px; cursor: pointer;
   font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: none;
   transition: all 0.15s ease;
 }
-@container yamlpane (min-width: 340px) { .fsr-pb-widget .yaml-pane .yh-opt { display: inline; } }
-@container yamlpane (min-width: 470px) { .fsr-pb-widget .yaml-pane .yh-lbl { display: inline; } }
+@container yamlpane (min-width: 340px) { .fsr-pb-widget .yaml-pane .yh-opt { position: static; width: auto; height: auto; overflow: visible; clip: auto; } }
+@container yamlpane (min-width: 470px) { .fsr-pb-widget .yaml-pane .yh-lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; } }
 /* The full label stays in the DOM (tests and tools read it); only the short one shows in a narrow pane. */
 .fsr-pb-widget .yaml-pane .yb-full { display: none; }
 @container yamlpane (min-width: 470px) {
