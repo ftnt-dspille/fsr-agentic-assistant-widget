@@ -1084,6 +1084,12 @@
 }
 @container yamlpane (min-width: 340px) { .fsr-pb-widget .yaml-pane .yh-opt { display: inline; } }
 @container yamlpane (min-width: 470px) { .fsr-pb-widget .yaml-pane .yh-lbl { display: inline; } }
+/* The full label stays in the DOM (tests and tools read it); only the short one shows in a narrow pane. */
+.fsr-pb-widget .yaml-pane .yb-full { display: none; }
+@container yamlpane (min-width: 470px) {
+  .fsr-pb-widget .yaml-pane .yb-full { display: inline; }
+  .fsr-pb-widget .yaml-pane .yb-short { display: none; }
+}
 .fsr-pb-widget .yaml-pane .yaml-head-btn:hover { background: #1d2232; border-color: #2d3346; color: #fff; }
 .fsr-pb-widget .yaml-pane .yaml-head-btn.copied {
   background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: var(--accent); color: var(--accent);
@@ -4786,7 +4792,7 @@
                         ng-if="yamlHasChanges()"
                         ng-disabled="viewState !== 'idle'"
                         title="{{ hasOpenPlaybook() ? 'Apply to designer' : 'Create Playbook' }}"
-                        ng-click="pushPlaybook()">{{ hasOpenPlaybook() ? 'Apply' : 'Create' }}</button>
+                        ng-click="pushPlaybook()"><span class="yb-short" aria-hidden="true">{{ hasOpenPlaybook() ? 'Apply' : 'Create' }}</span><span class="yb-full">{{ hasOpenPlaybook() ? 'Apply to designer' : 'Create Playbook' }}</span></button>
             </div>
         </div>
     </div>

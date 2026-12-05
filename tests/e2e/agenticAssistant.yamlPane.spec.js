@@ -62,6 +62,11 @@ for (const theme of ['dark', 'light']) {
     expect(shown).not.toMatch(/uuid|trigger_step_id|pickFromTenant|\btop:|\bleft:/);
     expect(shown).toContain('Check Collector For Destination Host');
 
+    // A narrow pane shows the short label, but the full text stays in the DOM for tools that read it.
+    await expect(page.locator('[data-testid="yaml-push"]')).toHaveText(/Create Playbook/);
+    await expect(page.locator('[data-testid="yaml-push"] .yb-short')).toBeVisible();
+    await expect(page.locator('[data-testid="yaml-push"] .yb-full')).toBeHidden();
+
     // No stray blank band above the first line (template whitespace must not render).
     const gap = await page.evaluate(() => {
       const b = document.querySelector('.yaml-body').getBoundingClientRect();
