@@ -164,3 +164,15 @@ describe(`${viewCtrlName} - the display filter never reaches Copy, Check or Diag
     expect(calls.analyze).toEqual([FULL]);
   });
 });
+
+describe("the narrow-pane labels keep the full button text in the DOM", () => {
+  // The docubot kit and the live sanity read the push button's textContent
+  // ("Apply to designer" / "Create Playbook"); a short visible label must not
+  // replace it.
+  const html = require("fs").readFileSync(require("path").join(__dirname, "../widget/view.html"), "utf8");
+  test("yaml-push carries both the full and the short label", () => {
+    const btn = html.slice(html.indexOf('data-testid="yaml-push"'), html.indexOf('data-testid="yaml-push"') + 900);
+    expect(btn).toMatch(/'Apply to designer' : 'Create Playbook'/);
+    expect(btn).toMatch(/class="yb-short"/);
+  });
+});
