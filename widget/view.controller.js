@@ -29,7 +29,7 @@
 
     angular
         .module('cybersponse')
-        .controller('agenticAssistant1412DevCtrl', agenticAssistant1412DevCtrl)
+        .controller('agenticAssistant1413DevCtrl', agenticAssistant1413DevCtrl)
         // Grow the composer textarea to fit its content (up to the CSS
         // max-height, then scroll). Fires on the analyst typing AND on
         // programmatic fills like "Case context", which set ng-model directly
@@ -59,7 +59,7 @@
     // its own `contract_version` in every envelope; we compare against this.
     var WIDGET_CONTRACT_VERSION = '2.8.0';
 
-    agenticAssistant1412DevCtrl.$inject = [
+    agenticAssistant1413DevCtrl.$inject = [
         '$scope', '$timeout', '$window', '$sce', '$injector', '$http', '$q', 'fsrPbAgentService',
         'fsrPbMarkdownService', 'fsrPbExportService',
         'fsrPbYamlService',
@@ -69,7 +69,7 @@
         'fsrPbCardsService'
     ];
 
-    function agenticAssistant1412DevCtrl($scope, $timeout, $window, $sce, $injector, $http, $q, fsrPbAgentService, fsrPbMarkdownService, fsrPbExportService, fsrPbYamlService, fsrPbHtmlService, fsrPbEntityCardsService, fsrPbTranscriptService, fsrPbCardsService) {
+    function agenticAssistant1413DevCtrl($scope, $timeout, $window, $sce, $injector, $http, $q, fsrPbAgentService, fsrPbMarkdownService, fsrPbExportService, fsrPbYamlService, fsrPbHtmlService, fsrPbEntityCardsService, fsrPbTranscriptService, fsrPbCardsService) {
         // Pure helpers live in the widgetAssets/js/*.service.js files; the names below are bound to them.
         var _PENDING_CARD_TYPES = fsrPbTranscriptService.PENDING_CARD_TYPES;
         function _isStaleReplay(transcript) {
@@ -2564,6 +2564,17 @@
         // export modal's copy affordance) -- previously there was no signal the
         // copy landed, and the muted-grey link read as disabled.
         $scope.yamlCopied = false;
+
+        // The pane shows a tidied, tokenised view (layout and identity noise
+        // hidden). It is display-only: Copy, Check & fix, Diagnose, Apply and
+        // Create all read $scope.currentYaml, the full text. Memoised on the
+        // source string so ng-repeat sees a stable array between digests.
+        var _lines = { src: null, lines: [] };
+        $scope.yamlDisplayLines = function () {
+            var src = $scope.currentYaml || '';
+            if (_lines.src !== src) { _lines = { src: src, lines: fsrPbYamlService.displayLines(src) }; }
+            return _lines.lines;
+        };
         $scope.copyYaml = function () {
             if (!$scope.currentYaml) return;
             var done = function () {
@@ -2576,11 +2587,19 @@
             // Clipboard API unavailable/blocked (insecure context, no permission,
             // unfocused doc) -- select the YAML body so the user can ⌘C manually.
             var selectFallback = function () {
-                var el = document.querySelector('.fsr-pb-widget .yaml-pane .yaml-body');
-                if (el && document.createRange && $window.getSelection) {
-                    var r = document.createRange(); r.selectNodeContents(el);
-                    var sel = $window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-                }
+                // The pane shows a tidied view, so select the FULL text via a
+                // throwaway textarea rather than the rendered lines.
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = $scope.currentYaml;
+                    ta.setAttribute('readonly', '');
+                    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    var ok = document.execCommand && document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) { done(); }
+                } catch (e2) { /* nothing left to try */ }
             };
             try {
                 var p = $window.navigator.clipboard.writeText($scope.currentYaml);
