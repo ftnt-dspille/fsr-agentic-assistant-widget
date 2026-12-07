@@ -726,11 +726,17 @@
         // flip intent to `build` and add an explicit directive naming the
         // operations used so the connector designs the playbook around them.
         // Still a pure connector round-trip -- no client-side YAML synthesis.
+        // The assistant's own housekeeping tools: cards, planning and authoring helpers,
+        // picklist and catalog lookups. They are how the chat works, not steps of the
+        // investigation, so the build brief leaves them out. Naming them as operations
+        // to build around sent the planner looking for connectors that do not exist
+        // (it reported gaps and the turn ended asking, with no playbook offer).
+        var _HOUSEKEEPING_TOOL = /^(emit_|find_?|get_op_schema$|get_step_type$|get_filter_examples$|get_run_env$|plan_playbook$|build_playbook|compose_playbook$|compile_yaml$|validate_yaml$|analyze_playbook$|edit_playbook$|push_playbook$|dry_run_playbook$|verify_|test_template$|orient$|picklist|list_picklists$|resolve_picklist_value$|list_configured_connectors$|connector_health$|healthcheck_connector$|propose_http_fallback$|search_playbooks$|list_module_playbooks$)/;
         $scope.toolsUsedInTriage = function () {
             var seen = {}, out = [];
             $scope.messages.forEach(function (m) {
                 (m.events || []).forEach(function (ev) {
-                    if (ev.type === 'tool_call' && ev.name && !seen[ev.name]) {
+                    if (ev.type === 'tool_call' && ev.name && !seen[ev.name] && !_HOUSEKEEPING_TOOL.test(ev.name)) {
                         seen[ev.name] = true; out.push(ev.name);
                     }
                 });
@@ -816,10 +822,10 @@
             var lines = ['Design a re-runnable FortiSOAR playbook that automates the investigation and response we just worked through above.'];
             if (tools.length) {
                 lines.push('');
-                lines.push('Operations used during triage (build the playbook around these): ' + tools.join(', ') + '.');
+                lines.push('Lookups the triage used: ' + tools.join(', ') + '. These are your own assistant tools, not connector operations. For each one, use the installed connector operation that does the same job; if none fits, add a clearly named placeholder step and say which connector it needs.');
             }
             lines.push('');
-            lines.push('Produce the playbook YAML and parameterize it so it can re-run on similar cases.');
+            lines.push('Produce the playbook YAML now, parameterized so it can re-run on similar cases. A missing connector is a placeholder step, not a reason to stop and ask.');
             var directive = lines.join('\n');
             $scope.uiIntent = 'build';   // _runTurn reads uiIntent for the `intent` field
             $scope._buildHandoffActive = true;   // explicit handoff → unlock the build pane over this record
