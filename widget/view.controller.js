@@ -2133,7 +2133,7 @@
             var sig;
             // A cyclic/unserializable args bag caches under one sentinel rather
             // than recomputing forever -- an infdig is worse than a stale row.
-            try { sig = JSON.stringify(event.args || {}); } catch (e) { sig = ' nosig'; }
+            try { sig = JSON.stringify(event.args || {}); } catch (e) { sig = '\u0000nosig'; }
             if (event._argSummarySig !== sig || !event._argSummary) {
                 event._argSummarySig = sig;
                 event._argSummary = $window.FsrPbRender.actionCardArgSummary(event, event.args);
